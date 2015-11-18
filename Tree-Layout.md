@@ -21,6 +21,11 @@ Runs the tree layout, returning the array of nodes associated with the specified
 * x - the computed *x*-coordinate of the node position.
 * y - the computed *y*-coordinate of the node position.
 
+If setNodeSizes is set to true, then the following additional attributes are set:
+
+* x_size
+* y_size
+
 Although the layout has a size in *x* and *y*, this represents an arbitrary coordinate system; for example, you can treat *x* as a radius and *y* as an angle to produce a radial rather than Cartesian layout.
 
 <a name="links" href="#links">#</a> tree.<b>links</b>(<i>nodes</i>)
@@ -91,6 +96,8 @@ function separation(a, b) {
 }
 ```
 
+The separation property is exclusive with [tree.spacing](#spacing); setting tree.separation sets tree.spacing to null.
+
 A variation that is more appropriate for radial layouts reduces the separation gap proportionally to the radius:
 
 ```javascript
@@ -99,7 +106,25 @@ function separation(a, b) {
 }
 ```
 
+When using nodes that vary in x_size, it is probably preferable to use the spacing() function,
+described below. The results of separation() are interpreted by the layout algorithm as
+center-to-center distances between nodes, in units of the root node's x_size. For example,
+if the root node has an x_size of 10 pixels, and the separation function, when called on nodes A
+and B, returns 2, then the layout algorithm will place A and B 20 pixels apart. If A and B
+have different (greater) x_sizes, however, this might cause overlap.
+
 The separation function is passed two neighboring nodes *a* and *b*, and must return the desired separation between nodes. The nodes are typically siblings, though the nodes may also be cousins (or even more distant relations) if the layout decides to place such nodes adjacent.
+
+<a name="spacing" href="#spacing">#</a> tree.<b>spacing</b>([<i>spacing</i>])
+
+If *spacing* is specified, uses the specified function to compute spacing between neighboring nodes. If *spacing* is not specified, returns the current spacing function, which defaults to null (by default, separation is used).
+
+The spacing property is exclusive with [tree.separation](#separation); setting tree.spacing sets tree.separation to null.
+
+Unlike separation, this function should return a number that is in the same units of distance as that returned by nodeSize. Furthermore, unlike separation, this number gives the required distance between the edges of the nodes, not center-to-center. For example, consider the case of tree that has nodes with fixed x_sizes of 10. Using the separation function to return a value of 1.4 would place the nodes 14 pixels apart, center-to-center. The same result could be acheived by using the spacing function to return a value of 4.
+
+When laying out trees with nodes that vary in their x_sizes, the spacing function is probably preferable.
+
 
 <a name="size" href="#size">#</a> tree.<b>size</b>([<i>size</i>])
 
@@ -109,9 +134,13 @@ The size property is exclusive with [tree.nodeSize](#nodeSize); setting tree.siz
 
 <a name="nodeSize" href="#nodeSize">#</a> tree.<b>nodeSize</b>([<i>nodeSize</i>])
 
-If *nodeSize* is specified, sets a fixed size for each node as a two-element array of numbers representing *x* and *y*. If *nodeSize* is not specified, returns the current node size, which defaults to null indicating that the layout is determined using the overall [tree.size](#size) property instead of using a fixed node size. The layout size is specified in *x* and *y*, but this is not limited screen coordinates and may represent an arbitrary coordinate system.
+If *nodeSize* is specified as a two-element array, sets a fixed size for each node as [x_size, y_size]. *nodeSize* can also be specified as a function that takes one argument (the node) and returns a two-element array. If *nodeSize* is not specified, returns the current node size, which defaults to null indicating that the layout is determined using the overall [tree.size](#size) property. The layout size is specified in *x* and *y*, but this is not limited screen coordinates and may represent an arbitrary coordinate system.
 
 The nodeSize property is exclusive with [tree.size](#size); setting tree.nodeSize sets tree.size to null.
+
+<a name="setNodeSizes" href="#setNodeSizes">#</a> tree.<b>setNodeSizes</b>([<i>setNodeSizes</i>])
+
+If *setNodeSizes* is specified as *true*, then the layout function will set the x_size and y_size attributes on every node in the tree. If *setNodeSizes* is not specified, this will return the current value, which defaults to *false*.
 
 <a name="sort" href="#sort">#</a> tree.<b>sort</b>([<i>comparator</i>])
 
